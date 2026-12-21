@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -6,7 +5,7 @@ pipeline {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
         PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
-         DOCKER = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker"
+        DOCKER = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -28,16 +27,20 @@ pipeline {
 
         stage('3. Build & Tag Docker Image') {
             steps {
+                echo "Checking Docker version..."
+                bat '"%DOCKER%" --version'
+
                 echo "Building Docker image..."
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+                bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
                 echo "Pushing Docker image..."
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
+
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
             }
         }
     }
